@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "seckinect"
+version = "1.0.0"
+description = "Cross-platform consumer security camera app with encrypted quota storage."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "SecKinect contributors" }]
+keywords = ["security-camera", "opencv", "pyside6", "encryption", "motion-detection"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: X11 Applications :: Qt",
+  "Intended Audience :: End Users/Desktop",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: MacOS",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Topic :: Multimedia :: Video :: Capture",
+  "Topic :: Security :: Cryptography",
+]
+dependencies = [
+  "cryptography>=42.0",
+  "numpy>=1.26",
+  "opencv-python>=4.9",
+  "platformdirs>=4.2",
+  "PySide6>=6.7",
+  "requests>=2.31",
+  "sounddevice>=0.4.6",
+]
+
+[project.optional-dependencies]
+cloud = [
+  "dropbox>=12.0",
+  "google-api-python-client>=2.120",
+  "google-auth-oauthlib>=1.2",
+]
+build = [
+  "pyinstaller>=6.6",
+]
+
+[project.urls]
+Funding = "https://buymeacoffee.com/einnovoeg"
+
+[project.scripts]
+seckinect = "seckinect.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+seckinect = ["resources/*"]

@@ -1,0 +1,52 @@
+# Local agent/session notes. These are intentionally never published.
+AGENTS.md
+sessions*.md
+
+# Python caches and virtual environments.
+__pycache__/
+*.py[cod]
+*.pyo
+.Python
+.venv/
+venv/
+env/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Build artifacts.
+build/
+dist/
+*.egg-info/
+*.spec
+
+# Runtime vaults, media, and encrypted artifacts.
+.seckinect-vault/
+SecKinectVault/
+*.skv
+*.skm
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.wav
+*.tmp
+
+# Secrets and local OAuth material.
+.env
+*.pem
+*.key
+client_secret*.json
+token*.json
+credentials*.json
+
+# OS/editor files.
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
