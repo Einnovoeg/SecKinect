@@ -8,6 +8,18 @@ ICON_SVG="$ROOT/assets/icon.svg"
 ICON_ICNS="$ROOT/assets/icon.icns"
 
 cd "$ROOT"
+
+# Release bundles should not leak local build paths through Rust panic/debug
+# metadata. CARGO_ENCODED_RUSTFLAGS preserves paths that contain spaces.
+UNIT_SEPARATOR="$(printf '\037')"
+REMAP_HOME="--remap-path-prefix=$HOME=~"
+REMAP_ROOT="--remap-path-prefix=$ROOT=."
+if [ -n "${CARGO_ENCODED_RUSTFLAGS:-}" ]; then
+  export CARGO_ENCODED_RUSTFLAGS="${CARGO_ENCODED_RUSTFLAGS}${UNIT_SEPARATOR}${REMAP_HOME}${UNIT_SEPARATOR}${REMAP_ROOT}"
+else
+  export CARGO_ENCODED_RUSTFLAGS="${REMAP_HOME}${UNIT_SEPARATOR}${REMAP_ROOT}"
+fi
+
 cargo build --release
 
 rm -rf "$APP_PATH"
