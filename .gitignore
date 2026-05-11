@@ -1,8 +1,18 @@
 # Local agent/session notes. These are intentionally never published.
 AGENTS.md
+session*.md
 sessions*.md
 
-# Python caches and virtual environments.
+# Rust/Cargo build artifacts.
+target/
+
+# Swift/Xcode build artifacts.
+.build/
+DerivedData/
+*.xcworkspace/
+*.xcodeproj/xcuserdata/
+
+# Legacy/runtime caches and virtual environments.
 __pycache__/
 *.py[cod]
 *.pyo
@@ -19,8 +29,12 @@ htmlcov/
 # Build artifacts.
 build/
 dist/
+dist-old/
 *.egg-info/
 *.spec
+*.app/
+*.dSYM/
+*.pkg
 
 # Runtime vaults, media, and encrypted artifacts.
 .seckinect-vault/
@@ -44,6 +58,7 @@ credentials*.json
 
 # OS/editor files.
 .DS_Store
+**/.DS_Store
 Thumbs.db
 desktop.ini
 .idea/

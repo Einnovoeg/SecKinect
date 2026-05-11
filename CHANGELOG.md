@@ -1,26 +1,20 @@
 # Changelog
 
-## 1.0.0 - 2026-05-03
+## 1.0.0 - 2026-05-11
 
-Initial public release.
-
-- Added PySide6 desktop GUI with hover tooltips and live camera preview.
-- Added OpenCV camera capture for standard OS-exposed cameras.
-- Added microphone discovery and recording through sounddevice/PortAudio.
-- Added constant, motion-triggered, sound-triggered, combined trigger, and time-lapse modes.
-- Added local motion detection and optional OpenCV HOG person detection.
-- Added encrypted vault storage using AES-256-GCM with scrypt-derived keys.
-- Added encrypted manifest, recording export, recording delete, staging cleanup, and quota enforcement.
-- Added encrypted upload adapters for Dropbox, Google Drive, and local sync folders.
-- Added SMTP email alarm notifications with passwords supplied through environment variables.
-- Added ADB helpers for Android device workflows and Kinect v1/v2 driver probes.
-- Added MIT license, third-party notices, dependency documentation, README, app icon, and macOS launcher script.
+- Added a native Rust/eGUI desktop application for Windows, Linux, and macOS.
+- Added root Cargo project and lockfile for reproducible Rust builds.
+- Added encrypted Rust vault implementation using AES-256-GCM and scrypt.
+- Added FFmpeg-backed recording for constant and time-lapse modes.
+- Added OS-specific device probing for macOS, Windows, and Linux.
+- Added ADB probing for Android phone workflows.
+- Added Kinect SDK/freenect probing with configurable SDK folder support.
+- Added encrypted local sync folder upload.
+- Removed obsolete prototype files, generated experiments, and build artifacts from the application source.
 
 Known 1.0 limitations:
 
-- Android camera streaming still needs a phone-side streaming app or platform-specific adapter.
-- Native Kinect RGB/IR/depth streams need hardware-tested libfreenect/libfreenect2 adapters.
-- Google Photos upload is intentionally blocked for encrypted vault blobs.
-- Active segments are temporarily staged before encryption.
-- Audio and video are stored as separate encrypted artifacts.
-- Windows and Linux packaging still need verification on those operating systems.
+- Native frame/audio trigger detection is not complete in Rust yet.
+- Direct Kinect RGB/IR/depth capture is not complete; current support is probing plus OS-exposed camera recording.
+- Dropbox/Google Drive OAuth upload adapters are not enabled in the Rust build.
+- macOS is the first verified target; Windows and Linux still need hardware verification.

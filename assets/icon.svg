@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="SecKinect icon">
+  <rect width="256" height="256" rx="48" fill="#12343b"/>
+  <path d="M54 88h104c18 0 32 14 32 32v34c0 18-14 32-32 32H54c-18 0-32-14-32-32v-34c0-18 14-32 32-32Z" fill="#f4f7f9"/>
+  <circle cx="102" cy="138" r="42" fill="#195b63"/>
+  <circle cx="102" cy="138" r="25" fill="#45a6b0"/>
+  <circle cx="102" cy="138" r="10" fill="#eef7f8"/>
+  <path d="M190 116l44-24v92l-44-26z" fill="#f4f7f9"/>
+  <path d="M159 74V58c0-24-18-42-42-42S75 34 75 58v16h22V58c0-12 8-20 20-20s20 8 20 20v16z" fill="#78c2ad"/>
+  <path d="M132 164v-18c7-4 10-12 7-20-4-8-13-12-21-8-8 3-12 12-9 20 2 4 5 7 9 9v17z" fill="#eef7f8"/>
+</svg>

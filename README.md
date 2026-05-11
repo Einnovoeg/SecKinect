@@ -1,142 +1,105 @@
 # SecKinect
 
-SecKinect is a consumer security camera application for Windows, macOS, and Linux. It uses standard system cameras and microphones, records continuously or when motion/sound is detected, stores recordings in an encrypted quota-limited vault, and can upload encrypted footage to supported cloud storage providers.
+SecKinect is a native Rust desktop application for consumer security camera use on Windows, Linux, and macOS. It provides a graphical interface for selecting camera and microphone sources, recording with FFmpeg, storing recordings in an encrypted quota-limited vault, probing Android/Kinect hardware paths, and copying encrypted vault files to a local sync folder.
 
 [Buy Me a Coffee](https://buymeacoffee.com/einnovoeg)
 
-## Current status
+## Current Status
 
-Version 1.0 is a functional desktop foundation, not a finished professional DVR. The app currently supports:
+Version 1.0 is a native Rust/eGUI application. The macOS build is the first target being verified, while the same codebase is structured for Windows and Linux.
 
-- Standard USB, built-in, and OS-exposed cameras through OpenCV.
-- Standard microphones through PortAudio/sounddevice.
-- Constant, motion-triggered, sound-triggered, combined trigger, and time-lapse recording modes.
-- Local motion detection and optional local person detection using OpenCV's built-in HOG detector.
-- Encrypted per-segment vault storage using AES-256-GCM and a password-derived scrypt key.
-- Quota enforcement that removes the oldest encrypted recordings when the configured storage cap is exceeded.
-- Dropbox, Google Drive, and local-folder upload adapters for encrypted vault files.
-- SMTP email alarm notifications.
-- ADB device discovery and helper commands for Android camera workflows.
-- Kinect driver probing and documentation for Kinect v1/v2 setup.
+Implemented now:
 
-## What does not work yet
+- Native Rust GUI using `eframe`/`egui`.
+- macOS, Windows, and Linux build foundation from one Cargo project.
+- FFmpeg-backed constant recording and time-lapse recording.
+- AES-256-GCM encrypted vault files with scrypt-derived keys.
+- Encrypted manifest, quota enforcement, and oldest-record cleanup.
+- Camera and microphone probing through OS-specific FFmpeg/device checks.
+- ADB device probing for Android phone camera workflows.
+- Kinect SDK/freenect probing, including a configurable SDK folder.
+- Local sync folder upload of encrypted `.skv` files.
+- Hover tooltips for GUI controls.
+
+## What Still Needs Work
 
 Please help fix issues you encounter and open pull requests with improvements.
 
-- Android phones do not expose a universal raw camera stream over ADB alone. SecKinect can detect devices and help with ADB port forwarding, but a phone-side camera streaming app or OS-specific integration is still required.
-- Direct Kinect v1/v2 RGB, infrared, and depth capture depends on third-party drivers. SecKinect can use Kinect cameras when the OS exposes them as normal cameras and can probe optional Kinect libraries, but native multi-stream Kinect capture needs more adapter work.
-- Google Photos is not enabled for encrypted vault blobs because Google Photos expects normal image/video media. Uploading decrypted footage would weaken the end-to-end encryption model, so Google Drive is the recommended Google target.
-- Active recordings are staged as temporary media files before being encrypted into the vault. The app performs best-effort cleanup, but SSD wear-leveling means deleted temporary bytes cannot be guaranteed unrecoverable by software alone.
-- Audio and video are recorded as separate encrypted artifacts. Muxed encrypted A/V export is a future improvement.
-- Cross-platform packaging has been prepared, but Windows and Linux builds still need verification on those operating systems.
+- Native frame-level motion, sound, and person detection are not complete in the Rust runtime yet. Trigger modes are armed in the UI and can be captured manually with **Trigger Now** while the frame/audio pipeline is completed.
+- Direct Kinect v1/v2 RGB, infrared, and depth capture is not complete. SecKinect currently detects SDK/freenect availability and can use a Kinect only if the OS/FFmpeg exposes it as a normal camera source.
+- Android phones still require a phone-side camera streaming app or USB webcam mode. ADB probing is implemented; a full native Android companion streamer is not included in this repository yet.
+- Dropbox and Google Drive OAuth upload adapters are not complete in the Rust build. Encrypted local sync folder upload is implemented.
+- Google Photos is intentionally blocked for encrypted vault blobs because it expects normal media files.
+- Active recordings are staged by FFmpeg before encryption. Use full-disk encryption for stronger recovery resistance on SSDs.
+- Windows and Linux builds need hardware verification on those operating systems.
 
-## Install from source
+## Requirements
+
+- Rust stable toolchain.
+- FFmpeg on `PATH` for recording and camera/microphone probing.
+- Optional: ADB on `PATH` for Android probing.
+- Optional: libfreenect/libfreenect2 commands on `PATH`, or a Kinect SDK folder configured through the app.
+
+## Build And Run
 
 ### macOS
 
 ```bash
+brew install rust ffmpeg android-platform-tools
 cd /path/to/SecKinect
-python3 -m venv "$HOME/Library/Application Support/SecKinect/venv"
-"$HOME/Library/Application Support/SecKinect/venv/bin/python" -m pip install --upgrade pip
-"$HOME/Library/Application Support/SecKinect/venv/bin/python" -m pip install -e ".[cloud,build]"
-"$HOME/Library/Application Support/SecKinect/venv/bin/seckinect"
+cargo run --release
 ```
+
+Camera and microphone permissions are controlled by macOS. If FFmpeg cannot access a device, grant Terminal or the packaged app camera/microphone permissions in System Settings.
 
 ### Windows
 
 ```powershell
+winget install Rustlang.Rustup
+winget install Gyan.FFmpeg
 cd C:\path\to\SecKinect
-py -3 -m venv C:\SecKinect\venv
-C:\SecKinect\venv\Scripts\python.exe -m pip install --upgrade pip
-C:\SecKinect\venv\Scripts\python.exe -m pip install -e ".[cloud,build]"
-C:\SecKinect\venv\Scripts\seckinect.exe
+cargo run --release
 ```
+
+FFmpeg DirectShow camera names can be scanned from the Devices tab or manually entered.
 
 ### Linux
 
 ```bash
-sudo apt install python3-venv portaudio19-dev
+sudo apt install build-essential pkg-config libx11-dev libxi-dev libgl1-mesa-dev ffmpeg alsa-utils
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 cd /path/to/SecKinect
-python3 -m venv ~/.local/share/seckinect/venv
-~/.local/share/seckinect/venv/bin/python -m pip install --upgrade pip
-~/.local/share/seckinect/venv/bin/python -m pip install -e ".[cloud,build]"
-~/.local/share/seckinect/venv/bin/seckinect
+cargo run --release
 ```
 
-Linux users may need to add their account to the `video` and `audio` groups or configure PipeWire/PulseAudio permissions.
+Linux users may need membership in the `video` and `audio` groups.
 
-## Build a distributable app
+## Kinect SDK Folder
 
-PyInstaller is included as an optional build dependency:
+Set `SECKINECT_KINECT_SDK_DIR` or enter the folder in the Devices tab. The app looks for Kinect SDK subfolders such as:
 
-```bash
-python scripts/build_app.py
-```
+- `v1.8`
+- `v2.0_1409`
 
-The build script creates a one-folder desktop build under `dist/`. Native camera, microphone, and cloud-provider permissions still need to be granted by the operating system.
+If you keep the SDK bundle in a sibling project named `winKinect/resources/bin/Kinect`, SecKinect will also find it when run from this project directory.
 
-## Cloud uploads
+## Storage And Security
 
-SecKinect uploads encrypted `.skv` vault files by default.
+- Recordings are stored as encrypted `.skv` files.
+- The manifest is encrypted as `manifest.skm`.
+- Keys are derived from the vault password with scrypt.
+- AES-256-GCM provides confidentiality and tamper detection.
+- The configured quota controls total vault size; oldest records are removed first.
+- Secrets are not stored in the repository.
 
-- Dropbox: set `SECKINECT_DROPBOX_TOKEN` to a Dropbox app access token.
-- Google Drive: provide an OAuth client secret file in the GUI and allow the app to create a local OAuth token.
-- Local sync folder: choose a folder that is already synced by another cloud application.
+## Cloud Uploads
 
-Cloud credentials are not committed to the repository. Do not place secrets in tracked files.
+The Rust build currently supports encrypted local sync folder upload. Choose a folder that is already synced by Dropbox, Google Drive, Syncthing, OneDrive, or another provider.
 
-## Email notifications
+OAuth-backed Dropbox and Google Drive upload adapters are planned, but they are not enabled yet.
 
-SMTP settings are entered in the app. Set the SMTP password in the `SECKINECT_SMTP_PASSWORD` environment variable so it is not stored in project files.
+## Repository Hygiene
 
-## Android phone cameras
+Do not commit local vaults, session logs, SDK bundles, build products, or OS metadata. `AGENTS.md` and `sessions*.md` are intentionally ignored for local agent continuity and are not uploaded.
 
-ADB can detect phones and forward ports, but Android does not provide a standard ADB command that streams the camera sensor as a webcam. Recommended approaches:
-
-- Use a phone camera streaming app that exposes RTSP, MJPEG, or USB webcam mode.
-- Use ADB only for discovery, waking the device, launching the camera app, or forwarding a local port to the phone-side streaming app.
-
-## Kinect support
-
-SecKinect supports Kinect cameras when the operating system exposes them as standard cameras. Native Kinect features need optional drivers:
-
-- Kinect v1: libfreenect.
-- Kinect v2: libfreenect2.
-
-RGB, infrared, and depth streams are priority future work. Please contribute driver adapters if you can test the hardware.
-
-## Security model
-
-- Vault files are encrypted with AES-256-GCM.
-- Keys are derived from the user's vault password with scrypt and a per-file salt.
-- The manifest is encrypted too, so the recording list is not readable without the password.
-- Old recordings are removed when the configured quota is exceeded.
-- Cloud uploads use encrypted vault files unless a future user explicitly implements a clear-media provider.
-
-This software is a home security tool. It is not a substitute for a professionally certified alarm or evidence-retention system.
-
-## Dependencies
-
-Runtime:
-
-- Python
-- PySide6 / Qt for the desktop GUI.
-- OpenCV and NumPy for camera capture and local detection.
-- cryptography for vault encryption.
-- sounddevice / PortAudio for microphone capture.
-- requests for provider HTTP calls.
-
-Optional:
-
-- dropbox for Dropbox uploads.
-- google-api-python-client and google-auth-oauthlib for Google Drive uploads.
-- PyInstaller for app packaging.
-- ADB for Android device discovery and port forwarding.
-- libfreenect or libfreenect2 for native Kinect work.
-
-See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for license notices.
-See [CHANGELOG.md](CHANGELOG.md) for release history.
-
-## Contributing
-
-Please help fix any bugs or missing hardware integrations you come across. Useful contributions include Windows/Linux packaging verification, Kinect v1/v2 capture adapters, Android phone camera adapters, muxed encrypted audio/video export, and stronger recovery-resistant temporary-file handling.
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for license notices and [CHANGELOG.md](CHANGELOG.md) for release history.
